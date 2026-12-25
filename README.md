@@ -20,7 +20,7 @@ Our final report concluded: **14 dishes**, an overall efficiency of 0.528, a pay
 | Performance and economics (with slides) | [`performance_and_economics_report.pdf`](reports/performance_and_economics_report.pdf), [`performance_and_economics_slides.pptx`](reports/performance_and_economics_slides.pptx) |
 | Final report | [`final_report.pdf`](reports/final_report.pdf) ([`.docx`](reports/final_report.docx)) |
 
-The first commit of this repository (`f8ab73f`) holds this work as it was submitted.
+The tag [`phase-1-baseline`](https://github.com/anandaayush09/EN630/tree/phase-1-baseline) holds this work as it was submitted.
 
 ## The idea
 
@@ -34,8 +34,8 @@ Four things bothered me afterwards. The study could not be re-run: it lived in E
 | 2.2 Reproduce | Can I rebuild what we reported? | 35 of 42 printed figures, yes. Seven do not follow from the report's own inputs, including a retrofit cost left out of the total | [notebook 02](notebooks/02_reproduce_final_report.ipynb) |
 | 2.3 Physics | Is the radiation calculation right? | The original script ignored the tilt angle. Fixed, and checked against a reference library | [notebook 03](notebooks/03_corrected_physics.ipynb) |
 | 2.4 Hour by hour | What happens over a real year? | 14 dishes without storage meet only about 34 % of the steam demand. A 1000 MJ store lifts it to 78 % | [notebook 04](notebooks/04_hourly_simulation.ipynb) |
-| 2.5 Money | What does it cost, and how sure can I be? | Without a store it does not pay. With one it does. LPG price and its yearly rise matter most | [notebook 05](notebooks/05_economics_uncertainty.ipynb) |
-| 2.6 Tools | Can anyone re-run it? | Command line, small app, Docker, 121 tests, automatic checks | [report, step 2.6](docs/report.md) |
+| 2.5 Money | What does it cost, and how sure can I be? | The 14 dishes do not pay, with or without a store. 8 dishes with a 750 MJ store just about do. LPG price and its yearly rise matter most | [notebook 05](notebooks/05_economics_uncertainty.ipynb) |
+| 2.6 Tools | Can anyone re-run it? | Command line, small app, Docker, 123 tests, automatic checks | [report, step 2.6](docs/report.md) |
 
 <p align="center">
   <img src="docs/figures/sim_storage_sweep.png" width="46%" alt="Solar share against the size of the steam store">
@@ -44,19 +44,22 @@ Four things bothered me afterwards. The study could not be re-run: it lived in E
 
 ## Final results
 
+An earlier version of this page counted the LPG saving without the 0.72 pot efficiency. That made the savings 39 % too large and made a store look profitable for 14 dishes. The figures below are corrected.
+
 - **Our numbers mostly hold.** 35 of 42 can be rebuilt exactly. The sizing of 14 dishes survives every reading of the inconsistent inputs.
-- **The economics were too kind.** Adding the 30 % retrofit that the report lists but leaves out lowers the NPV from INR 35.9 to 16.8 lakh and lengthens the payback from 4.3 to 5.6 years.
-- **No storage costs a lot.** Without it, 14 dishes displace about 454 LPG cylinders a year, not the 975 we claimed. The monsoon (June to August) limits solar to about a quarter of the load even with a store.
-- **A smaller field with a store is better.** 10 dishes with a 750 MJ store gave the best NPV (about INR 29.9 lakh) and kept a positive NPV in all 2000 uncertainty draws.
-- **What decides it:** the LPG price and how fast it rises (about 60 % of the variation in NPV). The weather year hardly matters (3 %).
+- **The economics were too kind.** Adding the 30 % retrofit that the report lists but leaves out lowers the NPV from INR 35.9 to 16.8 lakh and lengthens the payback from 4.3 to 5.6 years (still on the report's own fuel saving).
+- **No storage costs a lot.** Without it, 14 dishes displace about 327 LPG cylinders a year, not the 975 we claimed. With a 1000 MJ store it is about 745. The monsoon (June to August) limits solar to about a quarter of the load even with a store.
+- **The 14 dishes do not pay.** With the LPG price held constant, their NPV is about INR -49.5 lakh without a store and -18.2 lakh with a 1000 MJ store.
+- **A smaller field with a store just about pays.** 8 dishes with a 750 MJ store gave the best NPV (about INR 5 lakh), meet 62 % of the steam demand, and still had a negative NPV in 333 of 2000 uncertainty draws.
+- **What decides it:** the LPG price and how fast it rises (more than half of the variation in NPV), then the dish cost. The weather year hardly matters (3 %).
 
 ## Conclusion
 
-Our study was sound for a course, and the limitation we named turned out to be the most important result. Looked at again, it said more than it should have. Solar steam can cook a large part of the mess's food, but only with a store, and then the answer rests on two things I could not settle: what the store costs, and what LPG will cost over the next 15 years.
+Our study was sound for a course, and the limitation we named turned out to be the most important result. Looked at again, it said more than it should have. Solar steam can cook a large part of the mess's food, but only with a store, and even then the money case is thin: the 14 dishes we proposed do not recover their cost at a constant LPG price, and a smaller plant only just does. It rests on two things I could not settle: what the store costs, and what LPG will cost over the next 15 years.
 
 ## Limitations
 
-- The cost of the steam store is a placeholder (INR 1000 per MJ, range 500 to 2000); I have no quotation, and the positive case depends on it.
+- The cost of the steam store is a placeholder (INR 1000 per MJ, range 500 to 2000); I have no quotation. The only kind of design that pays needs a store, and the best one breaks even at about INR 1600 per MJ.
 - Meal times and store losses are assumptions; without storage the meal times decide the result.
 - The weather is modelled, not measured, and I could not check it against ground data.
 - The dish is treated as an ideal sun-following mirror; the real shape-changing optics of a Scheffler dish are not modelled.
@@ -73,7 +76,7 @@ uv run en630 reproduce            # rebuilds the report's numbers and compares t
 uv run en630 simulate --dishes 14 --storage 1000
 uv run en630 sweep                # best number of dishes and store size
 uv run --group app streamlit run app/streamlit_app.py   # what-if app
-uv run pytest -q                  # 121 tests
+uv run pytest -q                  # 123 tests
 uv run pytest --nbmake notebooks  # runs the five notebooks, about five minutes
 ```
 
@@ -98,7 +101,7 @@ src/en630/     the package: weather, solar, irradiance, dish, load, fuel, econom
 configs/       base.yaml (inputs of the final report, with page numbers),
                uncertainty.yaml (the ranges I varied, and why)
 notebooks/     01 to 05, one per step, already run
-tests/         121 tests
+tests/         123 tests
 app/           the what-if app
 data/          PVGIS typical year and 2005-2023 series, plus the course weather file
 legacy/        the original radiation script, unchanged

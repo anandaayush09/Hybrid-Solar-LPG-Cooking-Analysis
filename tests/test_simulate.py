@@ -132,8 +132,16 @@ def test_solar_fraction_rises_with_dishes_and_with_storage(wx, cfg):
 def test_cylinders_and_co2_follow_solar_heat(wx, cfg):
     r = simulate(wx, IIT_BOMBAY, cfg, 14, 1000.0)
     cyl_mj = fuel.cylinder_energy_mj(cfg["fuel"]["cylinder_mass_kg"], cfg["fuel"]["calorific_value_mj_kg"])
-    assert r.annual["cylinders_displaced"] == pytest.approx(r.annual["solar_to_load_mj"] / cyl_mj / 0.6)
+    useful_mj = r.annual["solar_to_load_mj"] * 0.72  # what reaches the food
+    assert r.annual["cylinders_displaced"] == pytest.approx(useful_mj / (cyl_mj * 0.6))
     assert r.annual["co2_avoided_t"] == pytest.approx(r.annual["cylinders_displaced"] * 42.6 / 1000, rel=1e-3)
+
+
+def test_savings_cannot_exceed_the_lpg_that_would_cook_the_whole_load(wx, cfg):
+    r = simulate(wx, IIT_BOMBAY, cfg, 200, 20_000.0)  # far more field and store than needed
+    cyl_mj = fuel.cylinder_energy_mj(cfg["fuel"]["cylinder_mass_kg"], cfg["fuel"]["calorific_value_mj_kg"])
+    cooking_mj = 939.86 * 1.1 * 365  # final report day total, with its safety factor
+    assert r.annual["cylinders_displaced"] <= cooking_mj / (cyl_mj * 0.6) * 1.001
 
 
 @pytest.mark.parametrize(

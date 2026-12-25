@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["co2_per_cylinder_kg", "cylinder_energy_mj", "cylinders_equivalent"]
+__all__ = ["co2_per_cylinder_kg", "cylinder_energy_mj", "cylinders_equivalent", "steam_heat_per_cylinder_mj"]
 
 
 def cylinder_energy_mj(mass_kg: float, calorific_value_mj_kg: float) -> float:
@@ -13,6 +13,15 @@ def cylinder_energy_mj(mass_kg: float, calorific_value_mj_kg: float) -> float:
 def cylinders_equivalent(heat_mj: float, cylinder_mj: float) -> float:
     """Number of cylinders whose heat equals ``heat_mj`` (before any stove efficiency)."""
     return heat_mj / cylinder_mj
+
+
+def steam_heat_per_cylinder_mj(cylinder_mj: float, stove_efficiency: float, pot_efficiency: float) -> float:
+    """Steam heat that does the same cooking as one LPG cylinder.
+
+    A stove puts ``cylinder_mj x stove_efficiency`` into the food. Only ``pot_efficiency`` of the
+    steam heat reaches the food, so the same cooking takes that much more steam heat.
+    """
+    return cylinder_mj * stove_efficiency / pot_efficiency
 
 
 def co2_per_cylinder_kg(

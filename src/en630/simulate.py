@@ -187,7 +187,10 @@ def annual_from_arrays(
 
     fu, bk = cfg["fuel"], cfg["backup"]
     cyl_mj = fuel.cylinder_energy_mj(fu["cylinder_mass_kg"], fu["calorific_value_mj_kg"])
-    cylinders = float(solar_to_load.sum() / cyl_mj / bk["stove_efficiency"])
+    per_cylinder = fuel.steam_heat_per_cylinder_mj(
+        cyl_mj, bk["stove_efficiency"], cfg["load"]["pot_efficiency"]
+    )
+    cylinders = float(solar_to_load.sum() / per_cylinder)
     co2_cyl = fuel.co2_per_cylinder_kg(
         fu["cylinder_mass_kg"], fu["carbon_mass_per_propane_mass"], fu["co2_per_carbon_mass"]
     )
@@ -216,8 +219,8 @@ def simulate(
     """Run one year. ``storage_mj`` overrides the config's capacity (0 means no store).
 
     Returns the hourly table and annual totals: solar fraction (share of the steam demand met by
-    solar, directly or through the store), LPG backup heat, cylinders displaced (the final report convention:
-    displaced steam heat over the cylinder energy and the 0.6 stove efficiency) and CO2 avoided.
+    solar, directly or through the store), LPG backup heat, cylinders displaced (the LPG that would have
+    done the same cooking: see :func:`en630.fuel.steam_heat_per_cylinder_mj`) and CO2 avoided.
     """
     store = dict(cfg["storage"])
     if storage_mj is not None:

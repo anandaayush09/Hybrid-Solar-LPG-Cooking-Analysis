@@ -105,7 +105,7 @@ So the idea was simple: rebuild the study as code, check every number against wh
 | Cylinders saved per year, from 3.67 per day | 975 | about 1340 |
 | Total cost including the listed 30 % retrofit | INR 56 lakh | INR 72.8 lakh |
 
-The sizing survives all of this: every reading gives 14 dishes after rounding (13.93 to 14.34 before). The economics do not. Adding the 30 % retrofit that the report lists but leaves out lowers the NPV from INR 35.9 lakh to 16.8 lakh, lengthens the payback from 4.3 to 5.6 years and lowers the IRR from 20.1 % to 13.8 %. The project still pays back within the 15-year life of the dishes.
+The sizing survives all of this: every reading gives 14 dishes after rounding (13.93 to 14.34 before). The economics do not. Adding the 30 % retrofit that the report lists but leaves out lowers the NPV from INR 35.9 lakh to 16.8 lakh, lengthens the payback from 4.3 to 5.6 years and lowers the IRR from 20.1 % to 13.8 %. On the report's own fuel saving, the project still pays back within the 15-year life of the dishes.
 
 ![How closely each printed figure can be rebuilt](figures/final_report_reproduction_diff.png)
 
@@ -138,7 +138,8 @@ The sizing survives all of this: every reading gives 14 dishes after rounding (1
 
 **What I found.**
 - 14 dishes without storage meet 34 % of the year's steam demand. The mirrors peak at midday, while 46 % of the day's steam is drawn after 17:00.
-- They displace about 454 LPG cylinders and 19 t of CO2 a year, against the 975 cylinders and 41.5 t in the final report.
+- They displace about 327 LPG cylinders and 14 t of CO2 a year, against the 975 cylinders and 41.5 t in the final report. With a 1000 MJ store it is about 745 cylinders and 32 t.
+- Cooking the whole computed load on LPG every day would take only about 960 cylinders a year, safety margin included. A saving of 975 was out of reach even with every meal cooked by the sun.
 - A steam store changes this a lot:
 
 | Store size (MJ) | 0 | 250 | 500 | 1000 | 6000 |
@@ -153,7 +154,9 @@ The sizing survives all of this: every reading gives 14 dishes after rounding (1
 
 ![Solar share against the size of the store](figures/sim_storage_sweep.png)
 
-**What I take from it.** The limitation we wrote down at the end of the final report was correct, and it was bigger than we said: without storage the plant does less than half of what we claimed in LPG savings.
+**A correction I made afterwards.** I first turned solar steam back into cylinders using only the 0.6 stove efficiency. Steam reaches the food at 0.72, the figure used to size the field, so each MJ of steam replaces less LPG than I had counted. The savings were 39 % too large, and a store looked profitable for 14 dishes when it is not. The numbers in this document are the corrected ones.
+
+**What I take from it.** The limitation we wrote down at the end of the final report was correct, and it was bigger than we said: without storage the plant saves about a third of the LPG we claimed.
 
 ### Step 2.5: What does it cost, and how sure can I be?
 
@@ -165,25 +168,26 @@ The sizing survives all of this: every reading gives 14 dishes after rounding (1
 
 | Design | Capital (lakh INR) | Solar share | NPV (lakh INR) | Payback (years) | Solar heat against LPG heat (INR per MJ) |
 |--------|-------------------:|------------:|---------------:|----------------:|------------------------------------------|
-| 14 dishes, no store | 72.8 | 34 % | -36.5 | 11.9 | 6.11 against 3.42 |
-| 14 dishes, 1000 MJ store | 82.8 | 78 % | +11.4 | 5.95 | 3.05 against 3.42 |
-| 10 dishes, 750 MJ store (best NPV in the sweep) | 59.5 | 72 % | +29.9 | 4.6 | 2.38 against 3.42 |
+| 14 dishes, no store | 72.8 | 34 % | -49.5 | 16.5 | 6.11 against 2.47 |
+| 14 dishes, 1000 MJ store | 82.8 | 78 % | -18.2 | 8.3 | 3.05 against 2.47 |
+| 8 dishes, 750 MJ store (best NPV in the sweep) | 49.1 | 62 % | +5.2 | 6.1 | 2.26 against 2.47 |
 
-- Over the 2000 draws the NPV is negative in 81 % of cases for 14 dishes without a store, in 4 % with a 1000 MJ store and in none of the draws for 10 dishes with a 750 MJ store.
-- The medians in the Monte Carlo are higher than the base case (33 lakh against 11 lakh for 14 dishes with a store) because the drawn LPG price rise averages about 3 % a year, while the base case, like the final report, assumes none.
-- What drives the NPV: the LPG price rise (share of variance 0.31), the LPG price (0.30), the dish cost (0.13) and the discount rate (0.13). The weather year accounts for 0.03, the store cost for 0.02 and everything else for less. With 64 base samples the confidence intervals are wide (plus or minus 0.1 to 0.18), so only the two leading inputs are clearly ahead of the rest.
+- Over the 2000 draws the NPV is negative in 1963 for 14 dishes without a store, in 1065 with a 1000 MJ store and in 333 for 8 dishes with a 750 MJ store.
+- The medians in the Monte Carlo are higher than the base case (-1 lakh against -18 lakh for 14 dishes with a store) because the drawn LPG price rise averages about 3 % a year, while the base case, like the final report, assumes none.
+- What drives the NPV of the 14-dish design with a store: the LPG price rise (share of variance 0.26), the LPG price (0.25), the dish cost (0.22) and the discount rate (0.10). The store cost accounts for 0.04, the weather year for 0.03 and everything else for less. With 64 base samples the confidence intervals are wide (plus or minus about 0.1 on the leading three), so their order is not settled.
+- The store cost decides the best design: 8 dishes with 750 MJ has an NPV of zero at about INR 1600 per MJ, inside my range of 500 to 2000. The 14-dish design with 1000 MJ stays negative even if the store is free.
 
 ![NPV and solar share for every dish count and store size](figures/econ_sizing_heatmaps.png)
 
 ![NPV under uncertainty for three designs](figures/econ_mc_npv.png)
 
-**What I take from it.** Without a store, the design does not pay. With a store it does, and a smaller field with a store beats the 14 dishes we proposed. But I would not quote the store result without its warning: the store cost is a placeholder based on a rough estimate (about 5 m3 of pressurised water per GJ), because I have no quotation. The best design is also only best for one set of inputs; I did not search for a design that is robust across all of them.
+**What I take from it.** The 14 dishes we proposed do not pay at a constant LPG price, with or without a store. A smaller field with a store does, but only just. I would not quote even that without its warning: the store cost is a placeholder based on a rough estimate (about 5 m3 of pressurised water per GJ), because I have no quotation. The best design is also only best for one set of inputs; I did not search for a design that is robust across all of them.
 
 ### Step 2.6: Making it easy to re-run
 
 **Why.** A result that nobody can run is just a claim.
 
-**What I did.** The code lives in a package (`src/en630`) with a command line (`en630 reproduce`, `simulate`, `sweep`, `fetch-data`) and a small what-if app in Streamlit where you can move the number of dishes, the store size and the prices and watch the answer change. The environment is pinned in `uv.lock`, a Dockerfile builds a small image with the package, the data and the app (I checked that the command line and the app give the same numbers inside it as outside), and GitHub Actions runs the checks on every push. There are 121 tests (99 % of lines covered): a regression test for every reproduced figure, tests of the energy balance, and property tests that try random designs.
+**What I did.** The code lives in a package (`src/en630`) with a command line (`en630 reproduce`, `simulate`, `sweep`, `fetch-data`) and a small what-if app in Streamlit where you can move the number of dishes, the store size and the prices and watch the answer change. The environment is pinned in `uv.lock`, a Dockerfile builds a small image with the package, the data and the app (I checked that the command line and the app give the same numbers inside it as outside), and GitHub Actions runs the checks on every push. There are 123 tests (99 % of lines covered): a regression test for every reproduced figure, tests of the energy balance, and property tests that try random designs.
 
 **What I take from it.** The tests mattered more than I expected. Several of the findings above came from a test or a figure that did not look right, not from the analysis I had planned.
 
@@ -195,16 +199,16 @@ The sizing survives all of this: every reading gives 14 dishes after rounding (1
 | Was the weather file right? | No: it is labelled Jodhpur and has no beam data. The PVGIS series for IIT Bombay needed 50 impossible sunrise hours removed |
 | Was the original script right? | Its beam term ignored tilt; fixed and tested |
 | What share of the load does the proposed design (14 dishes, no store) meet? | About 34 % |
-| Do the claimed LPG savings hold? | Not without storage: about 454 cylinders a year against 975 |
+| Do the claimed LPG savings hold? | No: about 327 cylinders a year without storage and 745 with a 1000 MJ store, against 975 |
 | What does a 1000 MJ store change? | The solar share rises to 78 %; the monsoon then limits it |
-| Is it worth it? | Not without a store; with one, payback is about 6 years (on a placeholder store cost) |
+| Is it worth it? | Not for 14 dishes at a constant LPG price. 8 dishes with a 750 MJ store just about pays (about 6 years, on a placeholder store cost) |
 | What matters most? | The LPG price and how fast it rises; the weather year matters little |
 
 ## 5. Conclusion
 
-Our study was a sound piece of work for a course. Most of its numbers can be rebuilt exactly from its own inputs, and the limitation we named at the end turned out to be the most important result. Looked at again, though, it said more than it should have: it left out the retrofit cost, it counted LPG savings on a basis that does not match its own sizing, and with no storage the 14 dishes would meet only about a third of the load.
+Our study was a sound piece of work for a course. Most of its numbers can be rebuilt exactly from its own inputs, and the limitation we named at the end turned out to be the most important result. Looked at again, though, it said more than it should have: it left out the retrofit cost, it claimed an LPG saving slightly larger than the whole cooking load could give, and with no storage the 14 dishes would meet only about a third of the load.
 
-Solar steam can cook a large part of the mess's food, but only with a store, and then the answer depends on two things I could not settle: what the store costs and what LPG will cost over the next 15 years. I take away that a design that looks fine on a daily balance can look very different hour by hour, and that a single number for the economics hides how uncertain it is.
+Solar steam can cook a large part of the mess's food, but only with a store. Even then the 14 dishes do not recover their cost at a constant LPG price, and the answer depends on two things I could not settle: what the store costs and what LPG will cost over the next 15 years. I take away that a design that looks fine on a daily balance can look very different hour by hour, and that a single number for the economics hides how uncertain it is.
 
 What I could not do, and what I would need to do it, is in [`LIMITATIONS_AND_FUTURE_SCOPE.md`](../LIMITATIONS_AND_FUTURE_SCOPE.md).
 
@@ -221,7 +225,7 @@ None of these was corrected in the submitted files.
 7. **NPV line.** The printed formula still contains the performance report's component values (sum 3,703,066.97), while the quoted result of INR 3,591,518 matches the final report's components (3,591,518.77).
 8. **Total system cost.** "56 lakh" equals 14 x INR 400,000: the INR 120,000 per dish retrofit stated just above it is not in the total. The performance report's total did include it.
 9. **Rice load wording.** "20 litres of water and 28 kg of rice" in one sentence, "Mf = 20 kg, Mw = 28 litre" in the next.
-10. **Cylinders saved per year.** The performance report implies 3.67 a day (about 1340 a year); the final report's CO2 figure implies 975. The change of method is not explained.
+10. **Cylinders saved per year.** The performance report implies 3.67 a day (about 1340 a year); the final report's CO2 figure implies 975. The change of method is not explained. The 3.67 also leaves out the 0.72 pot efficiency; with it the figure is about 2.63 a day, or 960 a year, which is all the LPG the computed load would use.
 11. **Concentration ratio.** 11.65 / 0.1294 is 90.031; 90.3091 is printed (two digits swapped). It is not used further.
 12. **Sky-temperature formula.** The coefficient is printed as 0.00553 and called Swinbank's equation. Only 0.0553 with a +10 K offset gives the printed 298 K; the textbook relation is 0.0552 Ta^1.5 with no offset.
 13. **Hot-water load.** The inputs printed beside 31.40 MJ (100 L, density 1.035, cp 3.85) give 29.89 MJ. 31.40 MJ comes from 100 kg of water with cp 4.186.
@@ -245,9 +249,9 @@ The script is in `legacy/original_radiation_script.py`, exactly as written. The 
 
 ## Appendix C: how the work was checked
 
-- 121 automated tests pass, with 99 % of the package's lines covered. They include a regression test for each reproduced figure, an energy-balance test for every simulated hour, and tests that run the original script and compare it with the new code.
+- 123 automated tests pass, with 99 % of the package's lines covered. They include a regression test for each reproduced figure, an energy-balance test for every simulated hour, and tests that run the original script and compare it with the new code.
 - `ruff` (style) reports nothing and `pyright` (types) reports no errors. It does report 58 warnings, which come from pandas and pvlib having only partial type information.
 - The five notebooks execute from top to bottom, and GitHub Actions runs the lint, the type check, the tests and the notebooks on every push.
 - A second PVGIS download is identical to the committed file, and a fresh clone installs and passes the tests.
-- The Docker image builds and runs: inside it `en630 reproduce` gives 35 of 42, and `en630 simulate` and the what-if app show the same numbers as the notebooks. The 121 tests also pass inside it once pytest and the tests are added. It runs as a non-root account and holds none of the repository's other files.
+- The Docker image builds and runs: inside it `en630 reproduce` gives 35 of 42, and `en630 simulate` and the what-if app show the same numbers as the notebooks. The tests also passed inside it once pytest and the tests were added. It runs as a non-root account and holds none of the repository's other files.
 - Not checked: pre-commit hooks (written, never run), and anything against measured data, because I had none.

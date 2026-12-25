@@ -162,6 +162,13 @@ def test_capex_follows_the_inputs(ev, dists):
     assert r["capex_inr"] == pytest.approx(expected)
 
 
+def test_lpg_heat_cost_agrees_with_the_fuel_saving(ev, dists):
+    p = modes(dists)
+    r = ev.evaluate(p, 14, 1000.0)
+    saving = r["cylinders_displaced"] * p["lpg_price_inr"]
+    assert r["solar_to_load_mj"] * r["lpg_inr_per_mj"] == pytest.approx(saving)
+
+
 def test_unknown_weather_year_is_an_error_not_a_silent_fallback(ev, dists):
     with pytest.raises(ValueError, match="no weather data"):
         ev.evaluate({**modes(dists), "weather_year": 1999}, 14, 0.0)

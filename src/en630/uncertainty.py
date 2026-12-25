@@ -168,7 +168,10 @@ class Evaluator:
         }
         fu = self.cfg["fuel"]
         cyl_mj = fuel.cylinder_energy_mj(fu["cylinder_mass_kg"], fu["calorific_value_mj_kg"])
-        out["lpg_inr_per_mj"] = p["lpg_price_inr"] / (cyl_mj * self.cfg["backup"]["stove_efficiency"])
+        # Price of LPG per MJ of steam it replaces, so it compares directly with lcoh_inr_per_mj.
+        out["lpg_inr_per_mj"] = p["lpg_price_inr"] / fuel.steam_heat_per_cylinder_mj(
+            cyl_mj, self.cfg["backup"]["stove_efficiency"], self.cfg["load"]["pot_efficiency"]
+        )
         return out
 
     def irr(self, p: dict[str, float], n_dishes: int, storage_mj: float) -> float:
@@ -205,7 +208,7 @@ def sobol_indices(
 ) -> pd.DataFrame:
     """First-order and total Sobol indices of ``output`` with respect to every uncertain input.
 
-    Uses Saltelli sampling from SALib (``n_base * (2k + 2)`` model runs for ``k`` inputs). The
+    Uses Saltelli sampling from SALib (``n_base * (k + 2)`` model runs for ``k`` inputs). The
     integer inputs are treated as continuous in [0, 1) and mapped back through their distribution.
     """
     names = list(ev.dists["parameters"])

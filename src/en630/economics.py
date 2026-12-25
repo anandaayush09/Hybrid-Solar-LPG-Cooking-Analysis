@@ -129,7 +129,8 @@ def lcoh_inr_per_mj(
     """Levelised cost of heat: discounted costs over discounted heat, rupees per MJ.
 
     ``(capital + PV(O&M) - PV(salvage)) / (annuity factor x annual heat)``. Comparable with the
-    cost of the same heat from LPG, ``price / (cylinder MJ x stove efficiency)``.
+    cost of replacing the same steam with LPG, ``price x pot efficiency / (cylinder MJ x stove
+    efficiency)``.
     """
     if annual_heat_mj <= 0:
         return float("inf")
