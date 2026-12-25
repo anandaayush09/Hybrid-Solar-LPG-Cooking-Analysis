@@ -28,7 +28,6 @@
 - **Model a real Scheffler dish:** mirror shape, intercept loss and a receiver loss that follows the water temperature.
 - **Choose a design that is robust:** best expected NPV, or best tenth percentile, instead of best at one set of inputs.
 - **Forecast the sun to schedule LPG backup:** compare simple baselines (yesterday, the monthly average) with a learned model on the 19-year series.
-- **Run a larger sensitivity study.** 64 base samples give wide confidence intervals; more samples would separate the lower-ranked inputs.
 - **Cross-check with SAM or PySAM** for the same site and load, and compare with other collector types (parabolic trough, linear Fresnel).
 - **Work out the layout:** roof or land area and shading for the chosen number of dishes, and hybrid operation with the existing LPG supply on cloudy days.
 

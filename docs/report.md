@@ -6,7 +6,7 @@ A note on names. The course split the work into five submissions. The three that
 
 ## 1. Where this started: the group's project
 
-My group (Group 05) took a question from the course on solar thermal energy. The mess of Hostel-17 at IIT Bombay cooks for about 1300 students and uses 9 LPG cylinders of 14.2 kg every day, roughly 5900 MJ of heat. Could Scheffler dishes cover part of that? A Scheffler dish is a large curved mirror that turns to follow the sun and focuses it on a receiver that stays in one place. Water in the receiver turns to steam, and the steam is piped to the kitchen.
+My group took a question from the course on solar thermal energy. The mess of Hostel-17 at IIT Bombay cooks for about 1300 students and uses 9 LPG cylinders of 14.2 kg every day, roughly 5900 MJ of heat. Could Scheffler dishes cover part of that? A Scheffler dish is a large curved mirror that turns to follow the sun and focuses it on a receiver that stays in one place. Water in the receiver turns to steam, and the steam is piped to the kitchen.
 
 We worked through it in the order the course asked for. We worked out the demand, chose the technology, added up the cooking loads, picked the weather data, modelled the sunlight, found a design value for the direct beam of sunlight (DNI, the part a mirror can focus), modelled the dish, sized the field, estimated the annual energy, counted the LPG and CO2 saved, and finished with the economics.
 
@@ -174,7 +174,7 @@ The sizing survives all of this: every reading gives 14 dishes after rounding (1
 
 - Over the 2000 draws the NPV is negative in 1963 for 14 dishes without a store, in 1065 with a 1000 MJ store and in 333 for 8 dishes with a 750 MJ store.
 - The medians in the Monte Carlo are higher than the base case (-1 lakh against -18 lakh for 14 dishes with a store) because the drawn LPG price rise averages about 3 % a year, while the base case, like the final report, assumes none.
-- What drives the NPV of the 14-dish design with a store: the LPG price rise (share of variance 0.26), the LPG price (0.25), the dish cost (0.22) and the discount rate (0.10). The store cost accounts for 0.04, the weather year for 0.03 and everything else for less. With 64 base samples the confidence intervals are wide (plus or minus about 0.1 on the leading three), so their order is not settled.
+- What drives the NPV of the 14-dish design with a store: the LPG price rise (share of variance 0.31), the LPG price (0.26), the dish cost (0.23) and the discount rate (0.11). The store cost accounts for 0.04, the weather year for 0.03 and everything else for less. With 512 base samples the confidence intervals on the leading three are about plus or minus 0.04, so those three are close to each other and clearly ahead of the rest.
 - The store cost decides the best design: 8 dishes with 750 MJ has an NPV of zero at about INR 1600 per MJ, inside my range of 500 to 2000. The 14-dish design with 1000 MJ stays negative even if the store is free.
 
 ![NPV and solar share for every dish count and store size](figures/econ_sizing_heatmaps.png)
@@ -187,7 +187,7 @@ The sizing survives all of this: every reading gives 14 dishes after rounding (1
 
 **Why.** A result that nobody can run is just a claim.
 
-**What I did.** The code lives in a package (`src/en630`) with a command line (`en630 reproduce`, `simulate`, `sweep`, `fetch-data`) and a small what-if app in Streamlit where you can move the number of dishes, the store size and the prices and watch the answer change. The environment is pinned in `uv.lock`, a Dockerfile builds a small image with the package, the data and the app (I checked that the command line and the app give the same numbers inside it as outside), and GitHub Actions runs the checks on every push. There are 123 tests (99 % of lines covered): a regression test for every reproduced figure, tests of the energy balance, and property tests that try random designs.
+**What I did.** The code lives in a package (`src/en630`) with a command line (`en630 reproduce`, `simulate`, `sweep`, `fetch-data`) and a small what-if app in Streamlit where you can move the number of dishes, the store size and the prices and watch the answer change. The environment is pinned in `uv.lock`, a Dockerfile builds an image with the package, the data and the app (I checked that the command line and the app give the same numbers inside it as outside), and GitHub Actions runs the checks on every push, including a check of the dependencies for known vulnerabilities. How the parts connect is in [`architecture.md`](architecture.md). There are 128 tests (99 % of lines covered): a regression test for every reproduced figure, tests of the energy balance, and property tests that try random designs.
 
 **What I take from it.** The tests mattered more than I expected. Several of the findings above came from a test or a figure that did not look right, not from the analysis I had planned.
 
@@ -249,9 +249,10 @@ The script is in `legacy/original_radiation_script.py`, exactly as written. The 
 
 ## Appendix C: how the work was checked
 
-- 123 automated tests pass, with 99 % of the package's lines covered. They include a regression test for each reproduced figure, an energy-balance test for every simulated hour, and tests that run the original script and compare it with the new code.
+- 128 automated tests pass, with 99 % of the package's lines covered. They include a regression test for each reproduced figure, an energy-balance test for every simulated hour, and tests that run the original script and compare it with the new code.
 - `ruff` (style) reports nothing and `pyright` (types) reports no errors. It does report 58 warnings, which come from pandas and pvlib having only partial type information.
 - The five notebooks execute from top to bottom, and GitHub Actions runs the lint, the type check, the tests and the notebooks on every push.
 - A second PVGIS download is identical to the committed file, and a fresh clone installs and passes the tests.
 - The Docker image builds and runs: inside it `en630 reproduce` gives 35 of 42, and `en630 simulate` and the what-if app show the same numbers as the notebooks. The tests also passed inside it once pytest and the tests were added. It runs as a non-root account and holds none of the repository's other files.
-- Not checked: pre-commit hooks (written, never run), and anything against measured data, because I had none.
+- The pre-commit hooks pass on every file.
+- Not checked: anything against measured data, because I had none.

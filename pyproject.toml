@@ -1,7 +1,7 @@
 [project]
 name = "en630"
 version = "0.1.0"
-description = "Scheffler-dish solar steam for hostel cooking: data, models and analysis (EN 630, Group 05)"
+description = "Scheffler-dish solar steam for hostel cooking: data, models and analysis"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Aayush M Anand" }]

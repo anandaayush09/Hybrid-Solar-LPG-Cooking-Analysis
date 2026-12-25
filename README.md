@@ -1,12 +1,24 @@
-# Solar steam for hostel cooking: a second look at our EN 630 study
+# Solar steam for hostel cooking: a second look at our study
 
-[![CI](https://github.com/anandaayush09/EN630/actions/workflows/ci.yml/badge.svg)](https://github.com/anandaayush09/EN630/actions/workflows/ci.yml)
+[![CI](https://github.com/anandaayush09/Hybrid-Solar-LPG-Cooking-Analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/anandaayush09/Hybrid-Solar-LPG-Cooking-Analysis/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)
 
-In the EN 630 course (Utilisation of Solar Thermal Energy, IIT Bombay) my group asked whether Scheffler dishes could replace part of the LPG that cooks for about 1300 students in Hostel-17. We handed in a design: 14 dishes. Some time later I went back to check it. I rebuilt the study as code, compared every number with what we had submitted, ran the plant hour by hour, and put ranges on the economics. This page is the short version. The full story is in [`docs/report.md`](docs/report.md).
+In a course on solar thermal energy at IIT Bombay, my group asked whether Scheffler dishes could replace part of the LPG that cooks for about 1300 students in Hostel-17. We handed in a design: 14 dishes. Some time later I went back to check it. I rebuilt the study as code, compared every number with what we had submitted, ran the plant hour by hour, and put ranges on the economics. This page is the short version. The full story is in [`docs/report.md`](docs/report.md).
 
-Author: Aayush M Anand (Group 05). The other authors are named in the reports.
+Author: Aayush M Anand. The other authors are named in the reports.
+
+**The short answer.** On a normal year of sunlight at IIT Bombay:
+
+| Design | Solar share of the steam demand | LPG cylinders saved a year | Net present value |
+|--------|--------------------------------:|---------------------------:|------------------:|
+| 14 dishes, no store (what we submitted) | 34 % | 327 | INR -50 lakh |
+| 14 dishes, 1000 MJ store | 78 % | 745 | INR -18 lakh |
+| 8 dishes, 750 MJ store (best found) | 62 % | 598 | INR +5 lakh |
+
+The store's cost is a placeholder estimate, and the meal hours are assumed. The two stages of the work are tagged: [the group project](https://github.com/anandaayush09/Hybrid-Solar-LPG-Cooking-Analysis/tree/phase-1-baseline) and [the first version of the extension](https://github.com/anandaayush09/Hybrid-Solar-LPG-Cooking-Analysis/tree/phase-2-extension).
+
+![The what-if app: sliders for the design and prices, and who supplies the steam each month](docs/figures/app_desktop.png)
 
 ## Phase 1: the group's project
 
@@ -20,7 +32,7 @@ Our final report concluded: **14 dishes**, an overall efficiency of 0.528, a pay
 | Performance and economics (with slides) | [`performance_and_economics_report.pdf`](reports/performance_and_economics_report.pdf), [`performance_and_economics_slides.pptx`](reports/performance_and_economics_slides.pptx) |
 | Final report | [`final_report.pdf`](reports/final_report.pdf) ([`.docx`](reports/final_report.docx)) |
 
-The tag [`phase-1-baseline`](https://github.com/anandaayush09/EN630/tree/phase-1-baseline) holds this work as it was submitted.
+The tag [`phase-1-baseline`](https://github.com/anandaayush09/Hybrid-Solar-LPG-Cooking-Analysis/tree/phase-1-baseline) holds this work as it was submitted.
 
 ## The idea
 
@@ -35,7 +47,7 @@ Four things bothered me afterwards. The study could not be re-run: it lived in E
 | 2.3 Physics | Is the radiation calculation right? | The original script ignored the tilt angle. Fixed, and checked against a reference library | [notebook 03](notebooks/03_corrected_physics.ipynb) |
 | 2.4 Hour by hour | What happens over a real year? | 14 dishes without storage meet only about 34 % of the steam demand. A 1000 MJ store lifts it to 78 % | [notebook 04](notebooks/04_hourly_simulation.ipynb) |
 | 2.5 Money | What does it cost, and how sure can I be? | The 14 dishes do not pay, with or without a store. 8 dishes with a 750 MJ store just about do. LPG price and its yearly rise matter most | [notebook 05](notebooks/05_economics_uncertainty.ipynb) |
-| 2.6 Tools | Can anyone re-run it? | Command line, small app, Docker, 123 tests, automatic checks | [report, step 2.6](docs/report.md) |
+| 2.6 Tools | Can anyone re-run it? | Command line, small app, Docker, 128 tests, automatic checks | [report, step 2.6](docs/report.md) |
 
 <p align="center">
   <img src="docs/figures/sim_storage_sweep.png" width="46%" alt="Solar share against the size of the steam store">
@@ -76,8 +88,8 @@ uv run en630 reproduce            # rebuilds the report's numbers and compares t
 uv run en630 simulate --dishes 14 --storage 1000
 uv run en630 sweep                # best number of dishes and store size
 uv run --group app streamlit run app/streamlit_app.py   # what-if app
-uv run pytest -q                  # 123 tests
-uv run pytest --nbmake notebooks  # runs the five notebooks, about five minutes
+uv run pytest -q                  # 128 tests
+uv run pytest --nbmake --nbmake-timeout=900 notebooks  # runs the five notebooks, about ten minutes
 ```
 
 With Docker instead:
@@ -89,9 +101,11 @@ docker run --rm en630 uv run en630 reproduce
 docker run --rm en630 uv run en630 simulate --dishes 14 --storage 1000
 ```
 
-The image (about 1.1 GB) holds the package, the data and the app. The tests and the notebooks are not in it; run those with `uv`, as above. The automatic checks build the image on every push.
+The app runs on your own machine; it is not deployed anywhere. The image (about 1.1 GB) holds the package, the data and the app. The tests and the notebooks are not in it; run those with `uv`, as above. The automatic checks build the image on every push.
 
 `uv run en630 fetch-data` downloads the PVGIS data again (it needs a network); the files are already in `data/`.
+
+How the parts connect, with one day of data followed through, is in [`docs/architecture.md`](docs/architecture.md).
 
 ## What is where
 
@@ -101,14 +115,16 @@ src/en630/     the package: weather, solar, irradiance, dish, load, fuel, econom
 configs/       base.yaml (inputs of the final report, with page numbers),
                uncertainty.yaml (the ranges I varied, and why)
 notebooks/     01 to 05, one per step, already run
-tests/         123 tests
+tests/         128 tests
 app/           the what-if app
 data/          PVGIS typical year and 2005-2023 series, plus the course weather file
 legacy/        the original radiation script, unchanged
 reports/       our three submitted reports and figures
-docs/          report.md (the full story) and data_card.md
+docs/          report.md (the full story), architecture.md and data_card.md
 ```
 
 ## Credits and licence
+
+The study began as coursework for EN 630 (Utilisation of Solar Thermal Energy), IIT Bombay, Group 05.
 
 Code: MIT licence ([`LICENSE`](LICENSE)). The reports remain the work of their authors. Weather data comes from PVGIS, European Commission Joint Research Centre; please cite the service if you reuse it. Built with pvlib, pandas, numpy, pandera, SALib, seaborn and matplotlib. How to cite: [`CITATION.cff`](CITATION.cff).
