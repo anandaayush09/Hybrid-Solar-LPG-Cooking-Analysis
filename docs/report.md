@@ -253,6 +253,6 @@ The script is in `legacy/original_radiation_script.py`, exactly as written. The 
 - `ruff` (style) reports nothing and `pyright` (types) reports no errors. It does report 58 warnings, which come from pandas and pvlib having only partial type information.
 - The five notebooks execute from top to bottom, and GitHub Actions runs the lint, the type check, the tests and the notebooks on every push.
 - A second PVGIS download is identical to the committed file, and a fresh clone installs and passes the tests.
-- The Docker image builds and runs: inside it `en630 reproduce` gives 35 of 42, and `en630 simulate` and the what-if app show the same numbers as the notebooks. The tests also passed inside it once pytest and the tests were added. It runs as a non-root account and holds none of the repository's other files.
+- The Docker image builds and runs: inside it `en630 reproduce` gives 35 of 42, and `en630 simulate` and the what-if app show the same numbers as the notebooks. It runs as a non-root account and holds none of the repository's other files.
 - The pre-commit hooks pass on every file.
 - Not checked: anything against measured data, because I had none.

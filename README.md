@@ -89,7 +89,7 @@ uv run en630 simulate --dishes 14 --storage 1000
 uv run en630 sweep                # best number of dishes and store size
 uv run --group app streamlit run app/streamlit_app.py   # what-if app
 uv run pytest -q                  # 128 tests
-uv run pytest --nbmake --nbmake-timeout=900 notebooks  # runs the five notebooks, about ten minutes
+uv run pytest --nbmake --nbmake-timeout=900 notebooks  # runs the five notebooks, ten to fifteen minutes
 ```
 
 With Docker instead:
