@@ -43,8 +43,9 @@ base = modes(dists)
 
 st.title("Solar steam for hostel cooking: what-if explorer")
 st.caption(
-    "IIT Bombay, PVGIS weather, 14 dishes is the final report design. Store cost is a placeholder estimate; "
-    "meal hours and store efficiencies are assumptions (see docs/report.md)."
+    "IIT Bombay, PVGIS weather. 14 dishes is the final report design; 8 dishes with a 750 MJ store did best "
+    "in my sizing sweep. Store cost is a placeholder estimate; meal hours and store efficiencies are "
+    "assumptions (see docs/report.md)."
 )
 
 with st.sidebar:
@@ -82,22 +83,33 @@ p = {
 r = ev.evaluate(p, n_dishes, float(storage))
 irr = ev.irr(p, n_dishes, float(storage)) if n_dishes else float("nan")
 
+if n_dishes == 0:
+    st.info("No dishes: all the cooking runs on LPG, and a store has nothing to fill it.")
+elif r["npv_inr"] < 0:
+    st.warning("At these inputs the design loses money: its net present value is below zero.")
+else:
+    st.success("At these inputs the design pays for itself: its net present value is above zero.")
+
 c = st.columns(5)
-c[0].metric("Solar share of steam demand", f"{r['solar_fraction']:.0%}")
-c[1].metric("LPG cylinders displaced / year", f"{r['cylinders_displaced']:,.0f}")
-c[2].metric("CO₂ avoided / year", f"{r['co2_avoided_t']:.1f} t")
-c[3].metric("Capital cost", f"{r['capex_inr'] / LAKH:.1f} lakh")
-c[4].metric("NPV (15 years)", f"{r['npv_inr'] / LAKH:.1f} lakh")
+c[0].metric("Solar share", f"{r['solar_fraction']:.0%}", help="Share of the steam demand met by solar")
+c[1].metric("Cylinders saved", f"{r['cylinders_displaced']:,.0f}", help="LPG cylinders a year")
+c[2].metric("CO₂ avoided, t", f"{r['co2_avoided_t']:.1f}", help="Tonnes a year")
+c[3].metric("Capital, lakh", f"{r['capex_inr'] / LAKH:.1f}", help="INR 100,000 = 1 lakh")
+c[4].metric("NPV, lakh", f"{r['npv_inr'] / LAKH:.1f}", help="Net present value over 15 years")
 c = st.columns(5)
 c[0].metric(
-    "Simple payback", f"{r['simple_payback_years']:.1f} yr" if r["simple_payback_years"] < 100 else "never"
+    "Payback, years",
+    f"{r['simple_payback_years']:.1f}" if r["simple_payback_years"] < 100 else "never",
+    help="Capital over first-year saving, without discounting",
 )
-c[1].metric("IRR", f"{irr:.1%}" if irr == irr else "n/a")
-c[2].metric("Solar heat cost", f"{r['lcoh_inr_per_mj']:.2f} INR/MJ" if r["lcoh_inr_per_mj"] < 1e3 else "n/a")
-c[3].metric("LPG heat cost", f"{r['lpg_inr_per_mj']:.2f} INR/MJ")
-c[4].metric(
-    "Benefit-cost ratio", f"{r['benefit_cost']:.2f}" if r["benefit_cost"] == r["benefit_cost"] else "n/a"
+c[1].metric("IRR", f"{irr:.1%}" if irr == irr else "n/a", help="Internal rate of return")
+c[2].metric(
+    "Solar, INR/MJ",
+    f"{r['lcoh_inr_per_mj']:.2f}" if r["lcoh_inr_per_mj"] < 1e3 else "n/a",
+    help="Levelised cost of one MJ of solar steam",
 )
+c[3].metric("LPG, INR/MJ", f"{r['lpg_inr_per_mj']:.2f}", help="The same cooking from LPG, per MJ of steam")
+c[4].metric("Benefit-cost", f"{r['benefit_cost']:.2f}" if r["benefit_cost"] == r["benefit_cost"] else "n/a")
 
 # ------------------------------------------------------------------ monthly picture
 wx = years[choice].copy()
