@@ -2,17 +2,23 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
@@ -31,12 +37,28 @@ jobs:
         run: uv run pytest --cov=en630 --cov-report=term-missing -q
 
       - name: Execute the notebooks
-        run: uv run pytest --nbmake notebooks -q
+        # The sensitivity cell in notebook 05 takes several minutes.
+        run: uv run pytest --nbmake --nbmake-timeout=900 notebooks -q
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      # CVE-2026-137940 is in Pillow's ImageMath, which this project does not use, and no fixed
+      # release existed when this was written. Remove the exception once one does.
+      - name: Check dependencies for known vulnerabilities
+        run: |
+          uv export --frozen --all-groups --no-hashes --no-emit-project -o requirements-audit.txt
+          uvx pip-audit --requirement requirements-audit.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940
 
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build the image
         run: docker build -t en630 .

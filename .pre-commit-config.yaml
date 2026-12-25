@@ -1,5 +1,7 @@
 # Install the hooks with:  uv run pre-commit install   (pre-commit is not in the dev group by default)
 # The ruff hooks call the project's own pinned ruff, so local results match CI.
+# legacy/ holds the original script exactly as written, so no hook may touch it.
+exclude: ^legacy/
 repos:
   - repo: local
     hooks:
